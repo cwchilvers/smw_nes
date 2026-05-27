@@ -1,1 +1,0 @@
-    .include "game/player/mario/mario.asm"

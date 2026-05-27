@@ -1,1 +1,0 @@
-    .include "game/backgrounds/grassland/grassland_metatiles.asm"

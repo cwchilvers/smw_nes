@@ -1,5 +1,0 @@
-    .include "game/player/mario/constants.asm"
-    .include "game/player/mario/variables.asm"
-    .include "game/player/mario/movement.asm"
-    .include "game/player/mario/animation.asm"
-    .include "game/player/mario/data.asm"
