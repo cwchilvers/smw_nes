@@ -1,34 +1,31 @@
 ; ==============================================================================
-; SMW_NES.asm - Main File
+; SMW_NES.asm - Main Entry Point
 ; ==============================================================================
- 
+
 ; iNES Header
     .inesprg 1      ; 16KB PRG
     .ineschr 1      ; 8KB CHR
     .inesmap 0      ; Mapper 0 = NROM
     .inesmir 1      ; Vertical mirroring (horizontal scrolling)
- 
-; --- Variables & Constants ---
-    .include "constants.asm"
- 
-; --- PRG Bank 0 ---
+
+; Global
+    .include "global/global.asm"
+
+; PRG Bank 0
     .bank 0
     .org $C000
-    .include "init.asm"
-    .include "controller.asm"
-    .include "mario.asm"
-    .include "dragon.asm"
-    .include "nmi.asm"
- 
-; --- PRG Bank 1 (Data) ---
+    .include "engine/engine.asm"
+    .include "game/player/player.asm"
+    .include "game/enemies/enemies.asm"
+
+; PRG Bank 1
     .bank 1
     .org $E000
-    .include "data_palettes.asm"
-    .include "data_sprites.asm"
-    .include "data_background.asm"
-    .include "vectors.asm"
- 
-; --- CHR Bank ---
+    .include "game/backgrounds/backgrounds.asm"
+    .include "game/levels/levels.asm"
+    .include "engine/vectors.asm"
+
+; CHR Bank
     .bank 2
     .org $0000
-    .incbin "SuperMarioWorld_NES.chr"
+    .incbin "blank.chr"

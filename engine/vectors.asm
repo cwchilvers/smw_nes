@@ -1,8 +1,7 @@
 ; ==============================================================================
-; vectors.asm - Interrupt Vectors
+; engine/vectors.asm - Interrupt Vectors
 ; ==============================================================================
-
     .org $FFFA
-    .dw NMI     ; NMI vector
-    .dw RESET   ; Reset vector
-    .dw 0       ; IRQ vector (unused)
+    .dw NMI
+    .dw RESET
+    .dw 0
