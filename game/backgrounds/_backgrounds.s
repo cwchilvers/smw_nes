@@ -1,5 +1,6 @@
 ; ==============================================================================
-; game/backgrounds/_backgrounds.s
+; game/backgrounds/_backgrounds.s - Backgrounds Entry Point
 ; ==============================================================================
 
-.include "game/backgrounds/grassland/grassland_metatiles.s"
+.include "game/backgrounds/grassland/metatiles.s"
+.include "game/backgrounds/blocks/rotating_block/metatiles.s"

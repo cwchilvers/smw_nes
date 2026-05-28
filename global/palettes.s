@@ -6,8 +6,8 @@
 
 GamePalettes:
     ; BG Palettes
-    .byte $22,$09,$19,$28   ; BG Slot 0 - PAL_GREEN_BG
-    .byte $00,$00,$00,$00   ; BG Slot 1 - unused
+    .byte $22,$09,$19,$27   ; BG Slot 0 - PAL_GREEN_BG
+    .byte $22,$07,$27,$37   ; BG Slot 1 - PAL_YELLOW_BG
     .byte $00,$00,$00,$00   ; BG Slot 2 - unused
     .byte $00,$00,$00,$00   ; BG Slot 3 - unused
     ; Sprite Palettes
@@ -24,7 +24,7 @@ PAL_RED_SPR:    .byte $21,$0D,$16,$36
 PAL_ORANGE_BG:  .byte $00,$00,$00,$00
 PAL_ORANGE_SPR: .byte $21,$06,$27,$37
 
-PAL_YELLOW_BG:  .byte $00,$00,$00,$00
+PAL_YELLOW_BG:  .byte $22,$07,$27,$37
 PAL_YELLOW_SPR: .byte $00,$00,$00,$00
 
 PAL_GREEN_BG:   .byte $22,$09,$19,$27

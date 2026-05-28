@@ -13,16 +13,6 @@ RESET:
     STX PPU_CTRL
     STX PPU_MASK
 
-; --- MMC3 Bank Init -----------------------------------------------------------
-    LDA #$06
-    STA a:$8000
-    LDA #$02
-    STA a:$8001
-    LDA #$07
-    STA a:$8000
-    LDA #$03
-    STA a:$8001
-
 vblank_1:
     BIT PPU_STATUS
     BPL vblank_1
@@ -43,6 +33,19 @@ vblank_2:
     BIT PPU_STATUS
     BPL vblank_2
 
+; --- Load level (CHR-RAM, collision map, metatile expansion into PPU) ---------
+    JSR loadLevel1
+
+; --- Load Mario initial frame into CHR-RAM ------------------------------------
+load_sprite_chr:
+    LDA #<MarioChrWalk0
+    STA chr_src_ptr
+    LDA #>MarioChrWalk0
+    STA chr_src_ptr+1
+    JSR loadMarioFrame
+    LDA #MARIO_CHR_WALK_0
+    STA mario_chr_current
+
 ; --- Load Palettes ------------------------------------------------------------
 load_palettes:
     LDA PPU_STATUS
@@ -58,37 +61,22 @@ load_palettes_loop:
     CPX #$20
     BNE load_palettes_loop
 
-; --- Load Nametable (1024 bytes via 16-bit pointer) ---------------------------
-load_nametable:
-    LDA PPU_STATUS
-    LDA #$20
-    STA PPU_ADDR
-    LDA #$00
-    STA PPU_ADDR
-
-    LDA #<W1_L1_Nametable
-    STA nametable_ptr
-    LDA #>W1_L1_Nametable
-    STA nametable_ptr+1
-
-    LDY #$00
-    LDX #$04
-
-load_nametable_page:
-    LDA (nametable_ptr), y
-    STA PPU_DATA
-    INY
-    BNE load_nametable_page
-    INC nametable_ptr+1
-    DEX
-    BNE load_nametable_page
+; --- Init Mario OAM -----------------------------------------------------------
+    JSR init_mario
 
 ; --- Enable Rendering ---------------------------------------------------------
-    LDA #%10000000
+; PPU_CTRL: NMI on, sprites at $1000 (bit3), BG at $0000
+    LDA #%10001000
     STA PPU_CTRL
     LDA #%00011110
     STA PPU_MASK
 
 ; --- Main Loop ----------------------------------------------------------------
 main_loop:
+    LDA nmi_ready
+    BEQ main_loop
+    LDA #$00
+    STA nmi_ready
+    JSR read_controller
+    JSR update_mario
     JMP main_loop

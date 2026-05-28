@@ -12,3 +12,18 @@ PPU_DATA        = $2007
 OAM_DMA         = $4014
 CONTROLLER_1    = $4016
 CONTROLLER_2    = $4017
+
+BTN_A           = %10000000
+BTN_B           = %01000000
+BTN_SELECT      = %00100000
+BTN_START       = %00010000
+BTN_UP          = %00001000
+BTN_DOWN        = %00000100
+BTN_LEFT        = %00000010
+BTN_RIGHT       = %00000001
+
+; Physics constants shared across all entities
+GRAVITY_HI      = $00
+GRAVITY_LO      = $70
+FALL_MAX_HI     = $04
+FALL_MAX_LO     = $00

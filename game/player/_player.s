@@ -1,4 +1,5 @@
 ; ==============================================================================
-; game/player/_player.s
+; game/player/_player.s - Player Entry Point
 ; ==============================================================================
-; (placeholder - mario code goes here)
+
+.include "game/player/mario/_mario.s"
