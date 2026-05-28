@@ -1,8 +1,5 @@
 ; ==============================================================================
 ; game/player/mario/collision.s - Mario Collision Response
-;
-; Relies on get_tile_type_safe from engine/collision.s.
-; current_collision_map must be set to the active level map before calling.
 ; ==============================================================================
 
 .segment "CODE"
@@ -16,7 +13,6 @@ mario_check_floor:
     ADC #(MARIO_H - 1)
     STA temp2
 
-    ; left foot probe
     LDA mario_x+1
     CLC
     ADC #(MARIO_X_OFFSET + 1)
@@ -25,7 +21,6 @@ mario_check_floor:
     JSR @check_type
     BCS @landed
 
-    ; right foot probe
     LDA mario_x+1
     CLC
     ADC #(MARIO_X_RIGHT - 2)
@@ -34,7 +29,6 @@ mario_check_floor:
     JSR @check_type
     BCS @landed
 
-    ; center probe
     LDA mario_x+1
     CLC
     ADC #(MARIO_W / 2)
@@ -78,31 +72,96 @@ mario_check_floor:
 
 ; ==============================================================================
 ; mario_check_ceiling
+; Handles solid tiles ($01) and rotating blocks ($03).
+; Rotating block: if stopped, bounces Mario and triggers spin.
+;                 if spinning, Mario passes through.
 ; ==============================================================================
 mario_check_ceiling:
     LDA mario_vel_y+1
     BPL @done
 
+    ; Save Mario's top pixel Y — find_block_by_tile will overwrite temp2.
     LDA mario_y+1
     STA temp2
 
+    ; Left probe
     LDA mario_x+1
     CLC
     ADC #(MARIO_X_OFFSET + 1)
     STA temp
     JSR get_tile_type_safe
-    CMP #$01
-    BEQ @hit
+    JSR @eval_tile
+    BCS @bounce
 
+    ; Right probe (only runs if left probe didn't hit)
+    LDA mario_y+1
+    STA temp2
     LDA mario_x+1
     CLC
     ADC #(MARIO_X_RIGHT - 2)
     STA temp
     JSR get_tile_type_safe
-    CMP #$01
-    BNE @done
+    JSR @eval_tile
+    BCS @bounce
 
-@hit:
+@done:
+    RTS
+
+; ------------------------------------------------------------------------------
+; @eval_tile
+; A = tile type from collision map.
+; temp  = probe pixel X (set by caller before get_tile_type_safe)
+; temp2 = Mario's top pixel Y (set by mario_check_ceiling before each probe)
+; Returns: carry set = solid (bounce), carry clear = passthrough.
+; IMPORTANT: does not modify temp or temp2 on the solid/bounce path.
+; find_block_by_tile DOES overwrite temp and temp2, so we save mario_y+1
+; into a separate variable before calling it.
+; ------------------------------------------------------------------------------
+@eval_tile:
+    CMP #$01
+    BEQ @is_solid
+    CMP #TILE_TYPE_ROTATING_BLOCK
+    BNE @passthrough
+
+    ; It's a rotating block. Save Y before find clobbers temp2.
+    LDA temp2
+    PHA
+
+    JSR find_block_by_tile      ; returns X = block index or BLOCK_REDRAW_NONE
+    CPX #BLOCK_REDRAW_NONE
+    BEQ @block_not_found
+
+    ; Check if spinning — spinning blocks are passthrough
+    LDA block_state, x
+    CMP #BLOCK_STATE_SPINNING
+    BEQ @block_spinning
+
+    ; Stopped — trigger it
+    JSR trigger_rotating_block
+
+    ; Restore saved Y for bounce snap, then treat as solid
+    PLA
+    STA temp2
+    SEC
+    RTS
+
+@block_spinning:
+    PLA                         ; discard saved Y
+    CLC
+    RTS
+
+@block_not_found:
+    PLA                         ; discard saved Y
+@passthrough:
+    CLC
+    RTS
+
+@is_solid:
+    SEC
+    RTS
+
+@bounce:
+    ; temp2 = Mario's top pixel Y (saved before find_block_by_tile)
     LDA temp2
     ORA #$07
     CLC
@@ -112,7 +171,6 @@ mario_check_ceiling:
     STA mario_y
     STA mario_vel_y
     STA mario_vel_y+1
-@done:
     RTS
 
 ; ==============================================================================

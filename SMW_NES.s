@@ -10,6 +10,9 @@
 ; --- Player -------------------------------------------------------------------
 .include "game/player/_player.s"
 
+; --- Blocks ------------------------------------------------------------------
+.include "game/backgrounds/blocks/_blocks.s"
+
 ; --- Engine -------------------------------------------------------------------
 .include "engine/chr_tiles.s"
 .include "engine/chr_loader.s"

@@ -13,6 +13,10 @@ RESET:
     STX PPU_CTRL
     STX PPU_MASK
 
+    ; Disable MMC3 scanline IRQ. It fires by default and without this
+    ; the IRQ vector gets hit mid-frame, corrupting registers and PPU state.
+    STA $E000
+
 vblank_1:
     BIT PPU_STATUS
     BPL vblank_1
@@ -33,8 +37,11 @@ vblank_2:
     BIT PPU_STATUS
     BPL vblank_2
 
-; --- Load level (CHR-RAM, collision map, metatile expansion into PPU) ---------
+; --- Load level (CHR-RAM, nametable, attributes) ------------------------------
     JSR loadLevel1
+
+; --- Init rotating blocks -----------------------------------------------------
+    JSR init_rotating_blocks
 
 ; --- Load Mario initial frame into CHR-RAM ------------------------------------
 load_sprite_chr:
@@ -65,7 +72,6 @@ load_palettes_loop:
     JSR init_mario
 
 ; --- Enable Rendering ---------------------------------------------------------
-; PPU_CTRL: NMI on, sprites at $1000 (bit3), BG at $0000
     LDA #%10001000
     STA PPU_CTRL
     LDA #%00011110
@@ -79,4 +85,5 @@ main_loop:
     STA nmi_ready
     JSR read_controller
     JSR update_mario
+    JSR update_rotating_blocks
     JMP main_loop
