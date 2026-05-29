@@ -17,6 +17,8 @@ JUMP_GRAV_LO    = $18
 ; Horizontal movement
 ACCEL_HI        = $00
 ACCEL_LO        = $18
+AIR_ACCEL_HI    = $00
+AIR_ACCEL_LO    = $08          ; ~1/3 of ground accel — less air control
 DECEL_HI        = $00
 DECEL_LO        = $40
 MAX_WALK_HI     = $01

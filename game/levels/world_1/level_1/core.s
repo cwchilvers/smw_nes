@@ -79,6 +79,21 @@ loadLevel1:
     STA chr_byte_count
     JSR loadBgTileBlob
 
+    ; --- Zero out the sky tile (slot $FF at PPU $0FF0) ------------------------
+    ; CHR-RAM is uninitialized garbage on real hardware. The nametable uses $FF
+    ; for empty/sky cells, so tile $FF must be explicitly zeroed or it shows
+    ; noise on hardware (fine in emulators that init CHR-RAM to zero).
+    LDA #$0F
+    STA PPU_ADDR
+    LDA #$F0
+    STA PPU_ADDR
+    LDA #$00
+    LDX #16
+@zero_sky_tile:
+    STA PPU_DATA
+    DEX
+    BNE @zero_sky_tile
+
     ; --- Expand metatiles into PPU nametable ----------------------------------
     JSR expandMetatiles
 

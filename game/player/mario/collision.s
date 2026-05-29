@@ -5,6 +5,43 @@
 .segment "CODE"
 
 ; ==============================================================================
+; is_rotating_block_solid
+; temp = probe pixel X, temp2 = probe pixel Y.
+; Returns carry set = stopped (solid), carry clear = spinning (passthrough).
+; ==============================================================================
+is_rotating_block_solid:
+    JSR find_block_by_tile
+    CPX #BLOCK_REDRAW_NONE
+    BEQ @solid
+    LDA block_state, x
+    CMP #BLOCK_STATE_SPINNING
+    BEQ @passthrough
+@solid:
+    SEC
+    RTS
+@passthrough:
+    CLC
+    RTS
+
+; ==============================================================================
+; check_wall_tile
+; A = tile type. Returns carry set = solid, carry clear = passthrough.
+; ==============================================================================
+check_wall_tile:
+    CMP #$01
+    BEQ check_wall_solid
+    CMP #TILE_TYPE_ROTATING_BLOCK
+    BNE check_wall_clear
+    JSR is_rotating_block_solid
+    RTS
+check_wall_solid:
+    SEC
+    RTS
+check_wall_clear:
+    CLC
+    RTS
+
+; ==============================================================================
 ; mario_check_floor
 ; ==============================================================================
 mario_check_floor:
@@ -44,6 +81,23 @@ mario_check_floor:
 @check_type:
     CMP #$01
     BEQ @check_vel
+    CMP #TILE_TYPE_ROTATING_BLOCK
+    BNE @check_one_way
+    ; Save temp and temp2 — find_block_by_tile (called by is_rotating_block_solid)
+    ; clobbers them. We need temp2 intact for the @landed Y snap.
+    LDA temp
+    PHA
+    LDA temp2
+    PHA
+    JSR is_rotating_block_solid
+    PLA
+    STA temp2
+    PLA
+    STA temp
+    BCS @check_vel
+    CLC
+    RTS
+@check_one_way:
     CMP #$02
     BNE @no_land
 @check_vel:
@@ -190,16 +244,16 @@ mario_check_left_wall:
     ADC #$04
     STA temp2
     JSR get_tile_type_safe
-    CMP #$01
-    BEQ @hit
+    JSR check_wall_tile
+    BCS @hit
 
     LDA mario_y+1
     CLC
     ADC #(MARIO_H - 4)
     STA temp2
     JSR get_tile_type_safe
-    CMP #$01
-    BNE @done
+    JSR check_wall_tile
+    BCC @done
 
 @hit:
     LDA #$01
@@ -242,16 +296,16 @@ mario_check_right_wall:
     ADC #$04
     STA temp2
     JSR get_tile_type_safe
-    CMP #$01
-    BEQ @hit
+    JSR check_wall_tile
+    BCS @hit
 
     LDA mario_y+1
     CLC
     ADC #(MARIO_H - 4)
     STA temp2
     JSR get_tile_type_safe
-    CMP #$01
-    BNE @done
+    JSR check_wall_tile
+    BCC @done
 
 @hit:
     LDA #$01

@@ -53,15 +53,22 @@ mario_update_anim:
     JMP @request_frame
 
 @is_moving:
-    ; Advance timer by speed (absolute value of subpixel byte)
-    LDA mario_vel_x
+    ; Advance timer by speed (absolute value of full velocity).
+    ; Use the integer byte so walk vs run produces a visible difference.
+    LDA mario_vel_x+1
     BPL @positive_speed
+    ; Negate: EOR #$FF + 1
     EOR #$FF
     CLC
     ADC #$01
 @positive_speed:
-    LSR A
-    LSR A
+    ; Scale: walk ($01) adds $20/frame -> ~12 frames/toggle
+    ;        run  ($02) adds $40/frame -> ~6  frames/toggle
+    ASL A
+    ASL A
+    ASL A
+    ASL A
+    ASL A                   ; * 32
     CLC
     ADC mario_anim_timer
     STA mario_anim_timer

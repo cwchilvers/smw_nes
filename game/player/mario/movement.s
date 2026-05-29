@@ -78,8 +78,22 @@ mario_handle_horizontal:
     BEQ @can_go_right
     JMP @done_horiz
 @can_go_right:
+    LDA mario_on_ground
+    BEQ @skip_face_right
     LDA #$00
     STA mario_facing
+@skip_face_right:
+    LDA mario_on_ground
+    BNE @accel_right_ground
+    CLC
+    LDA mario_vel_x
+    ADC #AIR_ACCEL_LO
+    STA mario_vel_x
+    LDA mario_vel_x+1
+    ADC #AIR_ACCEL_HI
+    STA mario_vel_x+1
+    JMP @no_clamp_right
+@accel_right_ground:
     CLC
     LDA mario_vel_x
     ADC #ACCEL_LO
@@ -110,8 +124,22 @@ mario_handle_horizontal:
     BEQ @can_go_left
     JMP @done_horiz
 @can_go_left:
+    LDA mario_on_ground
+    BEQ @skip_face_left
     LDA #$01
     STA mario_facing
+@skip_face_left:
+    LDA mario_on_ground
+    BNE @accel_left_ground
+    SEC
+    LDA mario_vel_x
+    SBC #AIR_ACCEL_LO
+    STA mario_vel_x
+    LDA mario_vel_x+1
+    SBC #AIR_ACCEL_HI
+    STA mario_vel_x+1
+    JMP @no_clamp_left
+@accel_left_ground:
     SEC
     LDA mario_vel_x
     SBC #ACCEL_LO
