@@ -12,9 +12,6 @@ RESET:
     INX
     STX PPU_CTRL
     STX PPU_MASK
-
-    ; Disable MMC3 scanline IRQ. It fires by default and without this
-    ; the IRQ vector gets hit mid-frame, corrupting registers and PPU state.
     STA $E000
 
 vblank_1:
